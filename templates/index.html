@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<link rel="preconnect" href="https://fonts.googleapis.com">
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+		<link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,200..1000;1,200..1000&display=swap" rel="stylesheet">
+
+		<link
+		rel="stylesheet"
+		href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+
+		<link
+		rel="stylesheet"
+		href="{{ url_for('static', filename='css/style.css') }}">
+
+	</head>
+
+	<body>
+		<div id="container">
+			<div id="map"></div>
+
+			<div id="sidebar">
+				<div id="controls">
+					<select id="sort">
+						<option value="newest">Most Recent Last Visit</option>
+						<option value="oldest">Most Recent First Visit</option>
+						<option value="newest2">Least Recent Last Visit</option>
+						<option value="oldest2">Least Recent First Visit</option>
+						<option value="default">Databse order</option>
+					</select>
+					<label>
+						<input type="checkbox" id="dateColors">Color points by date
+					</label>
+					<input
+						type="text"
+						id="search"
+						placeholder="Search points..."
+					>
+				</div>
+
+				<div id="card-container"></div>
+			</div>
+		</div>
+
+		<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+		<script src="{{ url_for('static', filename='js/map.js') }}"></script>
+
+	</body>
+
+</html>
