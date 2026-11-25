@@ -1,3 +1,4 @@
+from datetime import date
 from flask import Flask, render_template, request, jsonify
 from models import db, Point
 
@@ -55,7 +56,7 @@ def add_point():
 		dayOrderLast=data["dayOrderLast"],
 		stillExists=data["stillExists"],
 		beenIn=data["beenIn"],
-		parentID=date["parentID"]
+		parentID=data["parentID"]
 	)
 
 	db.session.add(point)
@@ -76,6 +77,39 @@ def add_point():
 		"beenIn": point.beenIn,
 		"parentID": point.parentID
 	})
+
+@app.route("/update_points", methods=["POST"])
+def update_points():
+	edited_points = request.get_json()
+
+	if not isinstance(edited_points, list):
+		return jsonify({"error": "Expected a list of locations."}), 400
+
+	try:
+		for point_data in edited_points:
+			point = db.session.get(Point, point_data.get("id"))
+
+			if point is None:
+				continue
+
+			last_visited = point_data.get("lastVisited")
+
+			point.lastVisited = (
+				date.fromisoformat(last_visited)
+				if last_visited
+				else None
+			)
+			point.dayOrderLast = point_data.get("dayOrderLast")
+
+		db.session.commit()
+
+		return jsonify({
+			"message": f"Successfully updated {len(edited_points)} locations."
+		})
+
+	except Exception as e:
+		db.session.rollback()
+		return jsonify({"error": str(e)}), 500
 
 if __name__ == "__main__":
 	app.run(debug=True)

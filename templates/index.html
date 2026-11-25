@@ -18,26 +18,35 @@
 	<body>
 		<div id="container">
 			<div id="map"></div>
-
 			<div id="sidebar">
 				<div id="controls">
-					<select id="sort">
-						<option value="newest">Most Recent Last Visit</option>
-						<option value="oldest">Most Recent First Visit</option>
-						<option value="newest2">Least Recent Last Visit</option>
-						<option value="oldest2">Least Recent First Visit</option>
-						<option value="default">Databse order</option>
-					</select>
-					<label>
-						<input type="checkbox" id="dateColors">Color points by date
-					</label>
-					<input
-						type="text"
-						id="search"
-						placeholder="Search points..."
-					>
+					<div>
+						<label>
+							<input type="checkbox" id="dateColors">Color points by date
+						</label>
+						<br>
+						<select id="sort">
+							<option value="newest">Most Recent Last Visit</option>
+							<option value="oldest">Most Recent First Visit</option>
+							<option value="newest2">Least Recent Last Visit</option>
+							<option value="oldest2">Least Recent First Visit</option>
+							<option value="default">Databse order</option>
+						</select>
+						<input
+							type="text"
+							id="search"
+							placeholder="Search points..."
+						>
+					</div>
+					<div id="edit-and-deselect">
+						<span>
+							<button id="deselectBtn">Deselect All</button>
+						</span>
+						<span class="tooltip" data-tooltip="Sample text">
+							<button id="editBtn">✎</button>
+						</span>
+					</div>
 				</div>
-
 				<div id="card-container"></div>
 			</div>
 		</div>
