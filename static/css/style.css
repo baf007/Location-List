@@ -22,9 +22,28 @@ button {
 }
 
 #map {
+	position: relative;
 	height: 100vh;
 	width: 80%;
 	flex: 1;
+}
+
+/* #add-btn-container {
+	position: absolute;
+	z-index: 1000;
+} */
+
+#add-btn {
+	position: absolute;
+	width: 96px;
+	height: 96px;
+	bottom: calc(20px + 16.797px);
+	right: 20px;
+	font-size: 72px;
+	border-radius: 25%;
+	font-family: Nunito;
+	line-height: 0;
+	z-index: 1000;
 }
 
 #sidebar {
@@ -186,7 +205,7 @@ button {
 	background-color: #fff0f0;
 }
 
-.edit-modal {
+.modal {
 	display: none;
 	position: fixed;
 	z-index: 1000;
@@ -198,7 +217,8 @@ button {
 	align-items: flex-start;
 }
 
-.edit-modal-content {
+.modal-content {
+	position: relative;
 	display: flex;
 	flex-direction: column;
 	width: 80%;
@@ -209,7 +229,7 @@ button {
 	box-sizing: border-box;
 	background-color: white;
 	border-radius: 10px;
-	overflow: hidden;
+	/* overflow: hidden; */
 }
 
 .close-modal {
@@ -225,8 +245,11 @@ button {
 	flex-direction: column;
 	flex: 1 1 auto;
 	min-height: 0;
-	overflow: hidden;
+	/* overflow: hidden; */
 	font-family: Nunito;
+	h2 {
+		margin-top: 0;
+	}
 }
 
 .edit-grid {
@@ -234,6 +257,62 @@ button {
 	grid-template-columns: minmax(0, 1fr) 160px 120px;
 	gap: 10px;
 	align-items: center;
+}
+
+#add-point-container {
+	display: flex;
+	justify-content: space-around;
+}
+
+.parent-search-input {
+    position: relative;
+	overflow: visible;
+}
+
+.autocom-box {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    max-height: 250px;
+    overflow-y: auto;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    background: white;
+    border: 1px solid #ccc;
+    border-top: none;
+    border-radius: 0 0 5px 5px;
+    z-index: 9000;
+}
+
+.parent-search-input.active .autocom-box {
+    display: block;
+}
+
+.autocom-box li {
+    padding: 10px;
+    cursor: pointer;
+}
+
+.autocom-box li:hover {
+    background-color: #eee;
+}
+
+#add-modal-bottom-buttons {
+	display: flex;
+	flex-direction: row;
+	justify-content: space-between;
+}
+
+.add-grid {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	h3 {
+		margin: 0;
+	}
 }
 
 #edit-labels {

@@ -424,6 +424,18 @@ function getDateColor(date, minDate, maxDate) {
 	return `rgb(${r}, ${g}, 0)`;
 }
 
+function getSortedPoints() {
+	const sortedPoints = [...points];
+	sortFilteredPoints(sortedPoints);
+	return sortedPoints;
+}
+
+function bindSearchInput(input, callback) {
+    input.addEventListener("input", () => {
+        callback(input.value);
+    });
+}
+
 function sortFilteredPoints(filteredPoints) {
 
 	switch (document.getElementById("sort").value) {
@@ -462,18 +474,10 @@ function sortFilteredPoints(filteredPoints) {
 	}
 }
 
-function updateDisplay() {
+function getFilteredPoints(search = "", sourcePoints = getSortedPoints()) {
+	search = search.toLowerCase().trim();
 
-	const search = document
-		.getElementById("search")
-		.value
-		.toLowerCase()
-		.trim();
-	
-	displayedPoints = [...points];
-	sortFilteredPoints(displayedPoints);
-
-	const filteredPoints = displayedPoints.filter(point => {
+	return sourcePoints.filter(point => {
 
 		const name = point.name ?? "";
 		const address = point.address ?? "";
@@ -484,22 +488,63 @@ function updateDisplay() {
 			address.toLowerCase().includes(search) ||
 			parentLocation.toLowerCase().includes(search);
 	});
+}
 
+function updateSuggestions(searchWrapper, searchInput, suggestionsBox, searchValue = "") {
+	suggestionsBox.innerHTML = "";
+
+	if (!searchValue.trim()) {
+		searchWrapper.classList.remove("active");
+		return;
+	}
+
+	const matches = getFilteredPoints(searchValue);
+
+	matches.forEach(point => {
+		const li = document.createElement("li");
+
+		li.innerHTML = `
+				<div class="name-and-address">
+					${point.name ? `<span>${point.name}</span>` : ''}
+					${point.name && point.address ? `<br>` : ''}
+					${point.address && !point.name ? `<span>${point.address}</span>` : ''}
+					${point.address && point.name ? `<small>${point.address}</small>` : ''}
+				</div>
+			`;
+
+		li.addEventListener("mousedown", event => {
+			event.preventDefault();
+
+			searchInput.value = point.name || point.address;
+
+			suggestionsBox.innerHTML = "";
+			searchWrapper.classList.remove("active");
+		});
+
+		suggestionsBox.appendChild(li);
+	});
+
+	searchWrapper.classList.toggle("active", matches.length > 0);
+}
+
+function updateDisplay(searchValue = "") {
+	displayedPoints = getSortedPoints();
+	const filteredPoints = getFilteredPoints(searchValue, displayedPoints);
 	refreshMarkers(filteredPoints);
 	renderCards(filteredPoints);
 }
 
-function createEditorModal() {
+function createModal() {
 	const modal = document.createElement("div");
-	modal.className = "edit-modal";
-	modal.innerHTML = `<div class="edit-modal-content"></div>`;
+	modal.className = "modal";
+	modal.innerHTML = `<div class="modal-content"></div>`;
 	document.body.appendChild(modal);
 	return modal;
 }
 
 function openEditorModal(selectedLocations) {
-	const modal = document.querySelector(".edit-modal");
-	const content = modal.querySelector(".edit-modal-content");
+	const modal = document.querySelector(".modal");
+	const content = modal.querySelector(".modal-content");
 
 	content.innerHTML = `
 		<span class="close-modal">&times;</span>
@@ -580,6 +625,108 @@ function openEditorModal(selectedLocations) {
 	};
 }
 
+function openAddModal() {
+	const modal = document.querySelector(".modal");
+	const content = modal.querySelector(".modal-content");
+
+	content.innerHTML = `
+		<span class="close-modal">&times;</span>
+
+		<div class="batch-edit-container">
+			<h2>Add point:</h2>
+			<div id="add-point-container">
+				<div class="add-grid">
+					<div>
+						<h3>Name</h3>
+						<input type="text" id="name" name="name" autocomplete="off">
+					</div>
+					<div>
+						<h3>Address</h3>
+						<input type="text" id="address" name="address" autocomplete="off">
+					</div>
+					<div>
+						<h3>Coordinates</h3>
+						<input type="text" id="coordinates" name="coordinates" autocomplete="off">
+					</div>
+				</div>
+				<div class="add-grid">
+					<div>
+						<h3>First visited</h3>
+						<input type="date" id="first-date" class="edit-last-visited" name="first-date">
+						<input type="number" id="first-index" class="edit-day-order-last" name="first-index">
+					</div>
+					<div>
+						<h3>Last visited</h3>
+						<input type="date" id="last-date" class="edit-last-visited" name="last-date">
+						<input type="number" id="last-index" class="edit-day-order-last" name="last-index">
+					</div>
+					<div>
+						<h3>Parent</h3>
+						<div class="parent-search-input">
+							<input type="text" id="parent-search" class="search" placeholder="Search a location..">
+							<ul class="autocom-box"></ul>
+						</div>
+					</div>
+				</div>
+				<div class="add-grid">
+					<div id="type">
+						<h3>Type</h3>
+						<select id="type" name="type">
+							<option value="none">None</option>
+							<option value="house">House</option>
+							<option value="park">Park</option>
+							<option value="airport">Airport</option>
+						</select>
+					</div>
+
+					<div>
+						<input type="checkbox" id="still-exists" name="still-exists" checked>
+						<label for="still-exists">Still exists</label>
+					</div>
+
+					<div>
+						<input type="checkbox" id="been-in" name="been-in" checked>
+						<label for="been-in">Been in</label>
+					</div>
+				</div>
+			</div>
+			<br>
+			<div id="add-modal-bottom-buttons">
+				<div><button id="save-new-point">Save</button></div>
+				<div><button id="save-and-continue">Save & Add Another</button></div>
+				<div><button id="clear">Clear</button></div>
+			</div>
+		</div>
+	`;
+
+	modal.style.display = "flex";
+
+	//Close modal
+	modal.querySelector(".close-modal").onclick = () => {
+		modal.style.display = "none";
+	};
+
+	//Close when clicking outside the modal
+	modal.onclick = (event) => {
+		if (event.target === modal) {
+			modal.style.display = "none";
+		}
+	};
+
+	const searchWrapper = document.querySelector(".parent-search-input");
+	const searchInput = document.getElementById("parent-search");
+	const suggestionsBox = searchWrapper.querySelector(".autocom-box");
+
+	bindSearchInput(searchInput, searchValue => {
+		updateSuggestions(
+			searchWrapper,
+			searchInput,
+			suggestionsBox,
+			searchValue
+		);
+	});
+}
+
 async function saveEditedPoints(modal) {
 	const editedPoints = [];
 
@@ -619,7 +766,7 @@ async function saveEditedPoints(modal) {
 		// Refresh the displayed locations
 		const pointsResponse = await fetch("/points");
 		points = await pointsResponse.json();
-		updateDisplay();
+		updateDisplay(cardSearch.value);
 
 	} catch (error) {
 		console.error("Error updating locations:", error);
@@ -633,17 +780,11 @@ let markers = {};
 
 L.tileLayer(
 	'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-{
-	attribution: '&copy; OpenStreetMap contributors'
-}).addTo(map);
+	{
+		attribution: '&copy; OpenStreetMap contributors'
+	}).addTo(map);
 
 let points = [];
-
-document.getElementById("sort").addEventListener("change", updateDisplay);
-
-document.getElementById("search").addEventListener("input", updateDisplay);
-
-document.getElementById("dateColors").addEventListener("change", updateDisplay);
 
 fetch("/points")
 	.then(r => r.json())
@@ -656,6 +797,36 @@ fetch("/points")
 
 const markerLayer = L.layerGroup().addTo(map);
 
+const modal = createModal();
+
+
+document.getElementById("add-btn").onclick = () => {
+	openAddModal();
+};
+
+const cardSearch = document.getElementById("card-search");
+const sortSelect = document.getElementById("sort");
+const dateColors = document.getElementById("dateColors");
+
+document.getElementById("dateColors").addEventListener("change", () => {
+	updateDisplay(cardSearch.value);
+});
+
+// Sidebar search
+bindSearchInput(cardSearch, searchValue => {
+	updateDisplay(searchValue);
+});
+
+// Sorting
+sortSelect.addEventListener("change", () => {
+	updateDisplay(cardSearch.value);
+});
+
+// Date colors
+dateColors.addEventListener("change", () => {
+	updateDisplay(cardSearch.value);
+});
+
 const editBtn = document.getElementById("editBtn");
 editBtn.disabled = true;
 
@@ -665,7 +836,6 @@ let displayedPoints = [];
 const editTooltip = editBtn.parentElement;
 editTooltip.dataset.tooltip = selectedPoints.length === 0 ? "Select at least one location to edit." : "";
 
-const editorModal = createEditorModal();
 editBtn.onclick = () => {
 	if (selectedPoints.length === 0) {
 		alert("Select at least one location first.");
@@ -687,5 +857,5 @@ deselectBtn.onclick = () => {
 	editBtn.disabled = true;
 	deselectBtn.hidden = true;
 	updateSelectionButtons();
-	updateDisplay();
+	updateDisplay(cardSearch.value);
 };
