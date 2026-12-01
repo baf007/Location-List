@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime
 from flask import Flask, render_template, request, jsonify
 from models import db, Point
 
@@ -45,15 +45,15 @@ def add_point():
 	data = request.get_json()
 
 	point = Point(
-		name=data["name"],
-		address=data["address"],
+		name=None if data["name"] == "" else data["name"],
+		address=None if data["address"] == "" else data["address"],
 		latitude=data["lat"],
 		longitude=data["lon"],
-		type=data["type"],
-		firstVisited=data["firstVisited"],
-		lastVisited=data["lastVisited"],
-		dayOrderFirst=data["dayOrderFirst"],
-		dayOrderLast=data["dayOrderLast"],
+		type=None if data["type"] == "none" else data["type"],
+		firstVisited=datetime.strptime(data["firstVisited"], "%Y-%m-%d").date() if data["firstVisited"] else None,
+		lastVisited=datetime.strptime(data["lastVisited"], "%Y-%m-%d").date() if data["lastVisited"] else None,
+		dayOrderFirst=None if data["dayOrderFirst"] == "" else data["dayOrderFirst"],
+		dayOrderLast=None if data["dayOrderLast"] == "" else data["dayOrderLast"],
 		stillExists=data["stillExists"],
 		beenIn=data["beenIn"],
 		parentID=data["parentID"]

@@ -16,6 +16,10 @@ button {
 	border-radius: 2px;
 }
 
+button:hover {
+	background-color: #eee;
+}
+
 #container {
 	display: flex;
 	height: 100vh;
@@ -27,11 +31,6 @@ button {
 	width: 80%;
 	flex: 1;
 }
-
-/* #add-btn-container {
-	position: absolute;
-	z-index: 1000;
-} */
 
 #add-btn {
 	position: absolute;
@@ -304,6 +303,7 @@ button {
 	display: flex;
 	flex-direction: row;
 	justify-content: space-between;
+	align-items: center;
 }
 
 .add-grid {

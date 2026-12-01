@@ -515,6 +515,7 @@ function updateSuggestions(searchWrapper, searchInput, suggestionsBox, searchVal
 		li.addEventListener("mousedown", event => {
 			event.preventDefault();
 
+			parentID = point.id;
 			searchInput.value = point.name || point.address;
 
 			suggestionsBox.innerHTML = "";
@@ -638,32 +639,74 @@ function openAddModal() {
 				<div class="add-grid">
 					<div>
 						<h3>Name</h3>
-						<input type="text" id="name" name="name" autocomplete="off">
+						<input 
+							type="text"
+							id="add-point-name"
+							name="add-point-name"
+							class="add-point-field"
+							autocomplete="off"
+						>
 					</div>
 					<div>
 						<h3>Address</h3>
-						<input type="text" id="address" name="address" autocomplete="off">
+						<input
+							type="text"
+							id="add-point-address"
+							name="add-point-address"
+							class="add-point-field"
+							autocomplete="off"
+						>
 					</div>
 					<div>
 						<h3>Coordinates</h3>
-						<input type="text" id="coordinates" name="coordinates" autocomplete="off">
+						<input
+							type="text"
+							id="add-point-coordinates"
+							name="add-point-coordinates"
+							class="add-point-field"
+						>
 					</div>
 				</div>
 				<div class="add-grid">
 					<div>
 						<h3>First visited</h3>
-						<input type="date" id="first-date" class="edit-last-visited" name="first-date">
-						<input type="number" id="first-index" class="edit-day-order-last" name="first-index">
+						<input
+							type="date"
+							id="add-point-first-date"
+							class="edit-last-visited add-point-field-2"
+							name="add-point-first-date"
+						>
+						<input
+							type="number"
+							id="add-point-first-index"
+							class="edit-day-order-last add-point-field-2"
+							name="add-point-first-index"
+						>
 					</div>
 					<div>
 						<h3>Last visited</h3>
-						<input type="date" id="last-date" class="edit-last-visited" name="last-date">
-						<input type="number" id="last-index" class="edit-day-order-last" name="last-index">
+						<input
+							type="date"
+							id="add-point-last-date"
+							class="edit-last-visited add-point-field-2"
+							name="add-point-last-date"
+						>
+						<input
+							type="number"
+							id="add-point-last-index"
+							class="edit-day-order-last add-point-field-2"
+							name="add-point-last-index"
+						>
 					</div>
 					<div>
 						<h3>Parent</h3>
 						<div class="parent-search-input">
-							<input type="text" id="parent-search" class="search" placeholder="Search a location..">
+							<input
+								type="text"
+								id="parent-search"
+								class="search add-point-field"
+								placeholder="Search a location.."
+							>
 							<ul class="autocom-box"></ul>
 						</div>
 					</div>
@@ -671,7 +714,7 @@ function openAddModal() {
 				<div class="add-grid">
 					<div id="type">
 						<h3>Type</h3>
-						<select id="type" name="type">
+						<select id="add-point-type" name="add-point-type">
 							<option value="none">None</option>
 							<option value="house">House</option>
 							<option value="park">Park</option>
@@ -680,20 +723,32 @@ function openAddModal() {
 					</div>
 
 					<div>
-						<input type="checkbox" id="still-exists" name="still-exists" checked>
-						<label for="still-exists">Still exists</label>
+						<input
+							type="checkbox"
+							id="add-point-still-exists"
+							name="add-point-still-exists"
+							checked
+						>
+						<label for="add-point-still-exists">Still exists</label>
 					</div>
 
 					<div>
-						<input type="checkbox" id="been-in" name="been-in" checked>
-						<label for="been-in">Been in</label>
+						<input
+							type="checkbox"
+							id="add-point-been-in"
+							name="add-point-been-in"
+							checked
+						>
+						<label for="add-point-been-in">Been in</label>
 					</div>
 				</div>
 			</div>
 			<br>
 			<div id="add-modal-bottom-buttons">
-				<div><button id="save-new-point">Save</button></div>
-				<div><button id="save-and-continue">Save & Add Another</button></div>
+				<div>
+					<button id="save-new-point">Save</button>
+					<button id="save-and-continue">Save & Add Another</button>
+				</div>
 				<div><button id="clear">Clear</button></div>
 			</div>
 		</div>
@@ -718,6 +773,7 @@ function openAddModal() {
 	const suggestionsBox = searchWrapper.querySelector(".autocom-box");
 
 	bindSearchInput(searchInput, searchValue => {
+		parentID = null;
 		updateSuggestions(
 			searchWrapper,
 			searchInput,
@@ -725,6 +781,34 @@ function openAddModal() {
 			searchValue
 		);
 	});
+
+	function resetFields() {
+		modal.querySelectorAll(".add-point-field").forEach(input => {
+			input.value = null;
+		});
+		modal.querySelectorAll(".add-point-field-2").forEach(input => {
+			input.value = "";
+		});
+		modal.querySelector("#parent-search").value = "";
+		parentID = null;
+		modal.querySelector("#add-point-type").value = "none";
+		modal.querySelector("#add-point-still-exists").checked = true;
+		modal.querySelector("#add-point-been-in").checked = true;
+	}
+
+	modal.querySelector("#save-new-point").onclick = () => {
+		addNewPoint(modal);
+		modal.style.display = "none";
+	};
+
+	modal.querySelector("#save-and-continue").onclick = () => {
+		addNewPoint(modal);
+		resetFields();
+	};
+
+	modal.querySelector("#clear").onclick = () => {
+		resetFields();
+	};
 }
 
 async function saveEditedPoints(modal) {
@@ -774,6 +858,70 @@ async function saveEditedPoints(modal) {
 	}
 }
 
+async function addNewPoint(modal) {
+	const name = modal.querySelector("#add-point-name").value;
+	const address = modal.querySelector("#add-point-address").value;
+	const coordinatesString = modal.querySelector("#add-point-coordinates").value;
+
+	let coordinates = [null, null];
+	if(/^-?\d+(\.\d+)?[,][ ]*-?\d+(\.\d+)?$/.test(coordinatesString)) {
+		coordinates = coordinatesString.split(",");
+	}
+
+	if(!name && !address && !(coordinates[0] && coordinates[1])) {
+		return;
+	}
+
+	const firstDate = modal.querySelector("#add-point-first-date").value;
+	const firstIndex = modal.querySelector("#add-point-first-index").value;
+	const lastDate = modal.querySelector("#add-point-last-date").value;
+	const lastIndex = modal.querySelector("#add-point-last-index").value;
+	const parent = parentID;
+	const type = modal.querySelector("#add-point-type").value;
+	const stillExists = modal.querySelector("#add-point-still-exists").checked;
+	const beenIn = modal.querySelector("#add-point-been-in").checked;
+
+	const newPoint = {
+		name: name,
+		address: address,
+		lat: coordinates[0],
+		lon: coordinates[1],
+		firstVisited: firstDate,
+		lastVisited: lastDate,
+		dayOrderFirst: firstIndex,
+		dayOrderLast: lastIndex,
+		type: type,
+		stillExists: stillExists,
+		beenIn: beenIn,
+		parentID: parent
+	};
+
+	try {
+		const response = await fetch("/points", {
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json"
+			},
+			body: JSON.stringify(newPoint)
+		});
+
+		const result = await response.json();
+
+		if (!response.ok) {
+			throw new Error(result.error || "Failed to add location.");
+		}
+
+		// Refresh the displayed locations
+		const pointsResponse = await fetch("/points");
+		points = await pointsResponse.json();
+		updateDisplay(cardSearch.value);
+
+	} catch (error) {
+		console.error("Error adding location:", error);
+		alert("Failed to save location: " + error.message);
+	}
+}
+
 const map = L.map('map').setView([10, 0], 3);
 
 let markers = {};
@@ -803,6 +951,8 @@ const modal = createModal();
 document.getElementById("add-btn").onclick = () => {
 	openAddModal();
 };
+
+let parentID = null;
 
 const cardSearch = document.getElementById("card-search");
 const sortSelect = document.getElementById("sort");
