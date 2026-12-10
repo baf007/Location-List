@@ -1,1 +1,10 @@
 instance/database.db
+
+# Python virtual environment
+.venv/
+venv/
+env/
+
+# Python cache files
+__pycache__/
+*.py[cod]
