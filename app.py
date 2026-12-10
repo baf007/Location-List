@@ -1,6 +1,7 @@
 from datetime import date, datetime
 from flask import Flask, render_template, request, jsonify
 from models import db, Point
+from sqlalchemy.exc import OperationalError
 
 app = Flask(__name__)
 
@@ -59,8 +60,16 @@ def add_point():
 		parentID=data["parentID"]
 	)
 
-	db.session.add(point)
-	db.session.commit()
+	try:
+		db.session.add(point)
+		db.session.commit()
+
+	except OperationalError as e:
+		db.session.rollback()
+		return jsonify({
+			"error": "Database is currently locked. Write or revert changes to continue.",
+			"details": str(e)
+		}), 503
 
 	return jsonify({
 		"id": point.id,
